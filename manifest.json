@@ -1,0 +1,25 @@
+{
+  "name": "袁岳庭美食街",
+  "short_name": "袁岳庭美食街",
+  "description": "胖橘猫主厨的治愈系二合美食街 · 妹妹专属零氪离线单机版",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffdfa8",
+  "theme_color": "#ffdfa8",
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

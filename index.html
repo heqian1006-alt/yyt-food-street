@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffdfa8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="袁岳庭美食街" />
+  <title>袁岳庭美食街 · 胖橘猫专属单机版</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icon-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 桌面背景装饰 -->
+  <div class="desktop-backdrop" aria-hidden="true"></div>
+
+  <!-- 手机竖屏主容器 -->
+  <div id="app" class="game-shell">
+
+    <!-- 顶部状态栏 -->
+    <header class="top-hud">
+      <div class="hud-pill hud-day" id="hud-day-btn" title="营业天数与街区进度">
+        <span class="pill-icon">🏮</span>
+        <div class="hud-day-text">
+          <span class="day-label" id="hud-day">第 1 天</span>
+          <span class="star-sub" id="hud-stars">⭐ 0/12</span>
+        </div>
+      </div>
+
+      <button class="hud-pill hud-energy" id="btn-energy-hud" type="button" title="点击免费领取小鱼干体力">
+        <span class="pill-icon">⚡</span>
+        <div class="energy-info">
+          <span class="energy-val" id="hud-energy">100/100</span>
+          <span class="energy-timer" id="hud-energy-timer">免费畅玩</span>
+        </div>
+        <span class="plus-badge">+</span>
+      </button>
+
+      <div class="hud-right-group">
+        <div class="hud-pill hud-coins" id="hud-coins-wrap">
+          <span class="pill-icon">🪙</span>
+          <span class="coins-val" id="hud-coins">80</span>
+        </div>
+        <button class="icon-circle-btn" id="btn-sound" type="button" aria-label="音效开关" title="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <!-- 胖橘小橘贴心提示气泡（新手引导 + 食客互动） -->
+    <div class="chef-toast" id="chef-toast" hidden>
+      <img src="assets/cats/cat_chef_orange.png" alt="胖橘小橘" class="chef-toast-avatar" />
+      <div class="chef-toast-text" id="chef-toast-text">岳庭老板，点点面点篮开始合成喵～</div>
+    </div>
+
+    <!-- 主内容区（后厨合成 / 美食街双视图切换） -->
+    <main class="main-stage">
+
+      <!-- 视图 1：后厨合成 -->
+      <section class="view-pane active" id="view-kitchen">
+
+        <!-- 猫猫食客订单栏 -->
+        <div class="orders-shelf">
+          <div class="orders-shelf-label">
+            <span>🐱 食客点单</span>
+            <span class="shop-title-mini">袁岳庭美食街 · 后厨</span>
+          </div>
+          <div class="orders-list" id="orders-list">
+            <!-- JS 渲染 3 张猫猫订单卡 -->
+          </div>
+        </div>
+
+        <!-- 爆炒时刻能量条 + 厨具烹饪台 -->
+        <div class="kitchen-midbar">
+          <!-- 爆炒能量 -->
+          <div class="fever-box" id="fever-box">
+            <div class="fever-header">
+              <span class="fever-title" id="fever-title">🔥 爆炒蓄力</span>
+              <span class="fever-count" id="fever-count">0/4</span>
+            </div>
+            <div class="fever-track">
+              <div class="fever-fill" id="fever-fill" style="width: 0%"></div>
+            </div>
+            <div class="fever-sub" id="fever-sub">上菜攒火苗，免费开挂出高阶！</div>
+          </div>
+
+          <!-- 厨具烹饪槽（蒸笼 / 铁板锅 / 刨冰机） -->
+          <div class="cook-stations" id="cook-stations">
+            <!-- JS 渲染烹饪台 -->
+          </div>
+        </div>
+
+        <!-- 6x7 暖心二合棋盘 -->
+        <div class="board-wrapper" id="board-wrapper">
+          <div class="merge-board" id="merge-board">
+            <!-- JS 渲染 42 格 -->
+          </div>
+        </div>
+
+        <!-- 底部物品信息条 & 免费储物篮入口 -->
+        <div class="inspector-bar" id="inspector-bar">
+          <div class="inspector-left" id="inspector-content">
+            <img src="assets/cats/cat_chef_orange.png" alt="小橘" class="insp-thumb" />
+            <div class="insp-info">
+              <div class="insp-name">胖橘小橘提示</div>
+              <div class="insp-desc">点发射器出食材，拖动两个相同的食材就能合成升级！</div>
+            </div>
+          </div>
+          <div class="inspector-actions" id="inspector-actions">
+            <button class="mini-btn btn-basket" id="btn-open-basket" type="button">
+              🧺 储物篮 <span id="basket-count">0/4</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 可展开的免费储物篮抽屉 -->
+        <div class="basket-drawer" id="basket-drawer" hidden>
+          <div class="basket-header">
+            <span>🧺 免费小仓库（点击取出到棋盘）</span>
+            <button class="basket-close" id="btn-close-basket" type="button">✕</button>
+          </div>
+          <div class="basket-slots" id="basket-slots">
+            <!-- JS 渲染 4 格 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 2：袁岳庭美食街（修缮 & 装扮经营） -->
+      <section class="view-pane" id="view-street">
+        <div class="street-canvas">
+          <img src="assets/bg/street_scene.jpg" alt="袁岳庭美食街街景" class="street-bg-img" />
+
+          <!-- 顶牌坊木匾：袁岳庭美食街 -->
+          <div class="street-plaque-wrap">
+            <div class="lantern-hang left">🏮</div>
+            <div class="street-plaque">
+              <div class="plaque-inner">
+                <span class="plaque-title">袁岳庭美食街</span>
+                <span class="plaque-sub">胖橘小橘 · 治愈美食天地</span>
+              </div>
+            </div>
+            <div class="lantern-hang right">🏮</div>
+          </div>
+
+          <!-- 街区进度条 -->
+          <div class="street-progress-chip">
+            <span>✨ 街区繁华度</span>
+            <div class="street-prog-bar">
+              <div class="street-prog-fill" id="street-prog-fill" style="width: 0%"></div>
+            </div>
+            <span id="street-prog-text">0/12</span>
+          </div>
+
+          <!-- 4 座可修缮升级的小店 -->
+          <div class="shops-layer" id="shops-layer">
+            <!-- JS 渲染 4 个小店节点 -->
+          </div>
+
+          <!-- 街口胖橘猫迎宾互动 -->
+          <button class="street-chef-host" id="btn-street-chef" type="button">
+            <div class="host-bubble" id="street-chef-bubble">岳庭老板好呀！攒金币修缮我们的美食街喵～</div>
+            <img src="assets/cats/cat_chef_orange.png" alt="胖橘小橘" class="host-cat-img" />
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- iPhone 添加到桌面变成离线 App 引导条（仅 iOS 浏览器未安装时显示） -->
+    <div class="ios-install-bar" id="ios-install-bar" hidden>
+      <span class="ios-install-text" id="ios-install-text">📱 点 Safari 底部「分享 ⬆」→「添加到主屏幕」，即可变成桌面离线 App！</span>
+      <button class="ios-install-close" id="btn-close-ios-bar" type="button" aria-label="关闭提示">✕</button>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="kitchen" id="nav-kitchen" type="button">
+        <span class="nav-icon">🍳</span>
+        <span class="nav-label">后厨合成</span>
+      </button>
+      <button class="nav-btn" data-tab="street" id="nav-street" type="button">
+        <span class="nav-icon">🏮</span>
+        <span class="nav-label">美食街</span>
+        <span class="nav-badge" id="badge-street" hidden>可修缮</span>
+      </button>
+      <button class="nav-btn" id="nav-book" type="button">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">菜谱图鉴</span>
+        <span class="nav-badge badge-gold" id="badge-book" hidden>领奖</span>
+      </button>
+      <button class="nav-btn" id="nav-welfare" type="button">
+        <span class="nav-icon">🐟</span>
+        <span class="nav-label">小鱼干福利</span>
+      </button>
+    </nav>
+
+    <!-- 拖拽悬浮层 & 粒子特效层 -->
+    <div class="drag-ghost" id="drag-ghost" hidden></div>
+    <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+    <!-- 首次欢迎开场弹窗 -->
+    <div class="modal-backdrop" id="modal-welcome" hidden>
+      <div class="cozy-modal welcome-modal">
+        <div class="welcome-ribbon">✨ 妹妹专属 · 零充值单机版 ✨</div>
+        <div class="welcome-sign">袁岳庭美食街</div>
+        <img src="assets/cats/cat_chef_orange.png" alt="胖橘主厨小橘" class="welcome-cat" />
+        <p class="welcome-desc">
+          你好呀 <strong>岳庭老板</strong>！我是你的专属胖橘大厨 <strong>小橘</strong> 🐾<br/>
+          这里没有广告、没有充值弹窗，小鱼干体力全免费！<br/>
+          快来一起合成热腾腾的美食、招待圆滚滚的猫猫食客，把整条美食街装扮得闪闪发光吧～
+        </p>
+        <button class="candy-btn candy-green btn-lg" id="btn-start-game" type="button">
+          🐾 开始营业喵！
+        </button>
+      </div>
+    </div>
+
+    <!-- 小鱼干免费福利站（防氪金专属弹窗） -->
+    <div class="modal-backdrop" id="modal-welfare" hidden>
+      <div class="cozy-modal">
+        <button class="modal-close" data-close="modal-welfare" type="button">✕</button>
+        <div class="modal-title">🐟 小鱼干免费福利站</div>
+        <div class="welfare-banner">
+          <img src="assets/cats/cat_chef_orange.png" alt="小橘" class="welfare-cat" />
+          <div>
+            <strong>袁岳庭专属零氪特权</strong>
+            <p>一分钱也不用花！体力没了随时来找小橘免费加满～</p>
+          </div>
+        </div>
+
+        <div class="welfare-cards">
+          <div class="welfare-card">
+            <div class="wc-info">
+              <div class="wc-name">⚡ 一键补满体力</div>
+              <div class="wc-sub">立刻恢复至 100 点体力，随时免费领！</div>
+            </div>
+            <button class="candy-btn candy-orange" id="btn-free-refill" type="button">免费领</button>
+          </div>
+
+          <div class="welfare-card">
+            <div class="wc-info">
+              <div class="wc-name">🔥 立刻开启爆炒时刻</div>
+              <div class="wc-sub">免费体验 15 秒无体力高阶出菜爽感！</div>
+            </div>
+            <button class="candy-btn candy-red" id="btn-free-fever" type="button">免费开</button>
+          </div>
+
+          <div class="welfare-card">
+            <div class="wc-info">
+              <div class="wc-name">♾️ 妹妹无限体力模式</div>
+              <div class="wc-sub">开启后点击发射器永远不扣体力，畅玩到底</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-infinite-energy" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="welfare-footer">
+          <span class="save-hint" id="offline-status-text">💾 进度保存在本机 · 支持离线畅玩</span>
+          <button class="link-danger-btn" id="btn-reset-save" type="button">重新开档</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 菜谱图鉴弹窗 -->
+    <div class="modal-backdrop" id="modal-book" hidden>
+      <div class="cozy-modal modal-tall">
+        <button class="modal-close" data-close="modal-book" type="button">✕</button>
+        <div class="modal-title">📖 岳庭美食图鉴</div>
+        <div class="book-sub" id="book-progress">已解锁 0 / 21 道美食 · 解锁新菜免费领金币！</div>
+        <div class="book-scroll" id="book-content">
+          <!-- JS 渲染图鉴 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 店铺修缮升级详情 / 庆祝弹窗 -->
+    <div class="modal-backdrop" id="modal-shop" hidden>
+      <div class="cozy-modal">
+        <button class="modal-close" data-close="modal-shop" type="button">✕</button>
+        <div class="modal-title" id="shop-modal-title">小橘蒸汽包子铺</div>
+        <div class="shop-modal-hero">
+          <img id="shop-modal-img" src="assets/shops/shop_dimsum.png" alt="小店" />
+          <span class="shop-lv-tag" id="shop-modal-lv">Lv.0 待修缮</span>
+        </div>
+        <p class="shop-modal-story" id="shop-modal-story"></p>
+        <div class="shop-modal-reward" id="shop-modal-reward"></div>
+        <div class="shop-modal-actions">
+          <button class="candy-btn candy-green btn-lg" id="btn-confirm-upgrade" type="button">修缮</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 通关 / 满级专属贺卡弹窗 -->
+    <div class="modal-backdrop" id="modal-finale" hidden>
+      <div class="cozy-modal finale-modal">
+        <button class="modal-close" data-close="modal-finale" type="button">✕</button>
+        <div class="welcome-ribbon">🎆 袁岳庭美食街 · 繁华满星达成 🎆</div>
+        <img src="assets/cats/cat_chef_orange.png" alt="胖橘小橘" class="welcome-cat" />
+        <div class="welcome-sign">致最棒的袁岳庭老板</div>
+        <p class="welcome-desc">
+          恭喜你把整条美食街修缮得热热闹闹、香飘十里啦！<br/>
+          胖橘小橘、花花、团子和墨墨都很喜欢你的手艺～<br/>
+          <strong>愿你每天都像吃饱美食的小橘猫一样开心自在，永远不用氪金也能收获满满快乐！</strong>
+        </p>
+        <button class="candy-btn candy-orange btn-lg" data-close="modal-finale" type="button">
+          🎉 继续快乐经营！
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

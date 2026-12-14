@@ -1,0 +1,6 @@
+raw_assets/
+scripts/
+*.bat
+server.js
+.DS_Store
+Thumbs.db
