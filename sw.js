@@ -1,5 +1,5 @@
 /* 袁岳庭美食街 · 全量离线缓存 Service Worker */
-const CACHE_NAME = 'yyt-food-street-v1';
+const CACHE_NAME = 'yyt-food-street-v2';
 
 const PRECACHE_URLS = [
   './',
@@ -51,7 +51,16 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_URLS.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
+          )
+        )
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
